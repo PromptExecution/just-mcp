@@ -12,7 +12,7 @@ env:
 jobs:
   test:
     name: Test
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     strategy:
       matrix:
         os: [ubuntu-latest]
@@ -68,7 +68,7 @@ jobs:
 
   lint-commits:
     name: Lint Commits
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     if: github.event_name == 'pull_request'
     steps:
       - name: Checkout code

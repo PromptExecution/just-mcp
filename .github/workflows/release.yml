@@ -21,7 +21,7 @@ jobs:
   release:
     # Only run if CI workflow completed successfully and on main branch push (not PR)
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     outputs:
       version: ${{ steps.get_version.outputs.version }}
     steps:
@@ -75,6 +75,12 @@ jobs:
           fi
         continue-on-error: true
 
+      - name: Install gh
+        run: |
+          v=2.83.0
+          curl -fsSL "https://github.com/cli/cli/releases/download/v$v/gh_${v}_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gh_${v}_linux_amd64/bin" >> "$GITHUB_PATH"
+
       - name: Create release
         if: steps.check_changes.outputs.has_changes == 'true'
         id: create_release
@@ -122,7 +128,7 @@ jobs:
 
   publish:
     needs: release
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     steps:
       - name: Checkout code
@@ -189,7 +195,7 @@ jobs:
       - release
       - container
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     permissions:
       contents: read
       id-token: write
