@@ -163,14 +163,16 @@ license: MIT
 ## Phase 4: Local Testing
 
 ### 4.1 Install brewkit
-- [ ] Install brewkit: https://github.com/pkgxdev/brewkit
+- [ ] Get brewkit (the `bk` command): https://github.com/pkgxdev/brewkit. The pantry README recommends `dev` inside a pantry clone; `pkgx install` no longer exists
   ```bash
-  pkgx install brewkit
+  git clone https://github.com/pkgxdev/pantry && cd pantry
+  dev            # adds `bk` to this environment
+  # or install it to /usr/local instead: pkgm i bk
   ```
 
 ### 4.2 Test Build Locally
 - [ ] Navigate to pantry clone directory
-- [ ] Set pantry path: `export PKGX_PANTRY_PATH=$(pwd)`
+- [ ] Set pantry path: `export PKGX_PANTRY_DIR=$(pwd)` (`PKGX_PANTRY_PATH` before pkgx 2)
 - [ ] Initialize package: `bk init your-domain.com/package`
 - [ ] Build package: `bk build your-domain.com/package`
 - [ ] Check that build succeeds and installs to `./builds/`
