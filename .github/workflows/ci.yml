@@ -80,4 +80,7 @@ jobs:
         run: cargo install cocogitto
 
       - name: Lint commits
-        run: cog check --from-latest-tag
+        # Lint only the PR's own commits. Historical non-compliant commits in
+        # the --from-latest-tag window can never be fixed and used to fail every
+        # PR (see TAG_CREATION_INSTRUCTIONS.md).
+        run: cog check "${{ github.event.pull_request.base.sha }}..HEAD"
