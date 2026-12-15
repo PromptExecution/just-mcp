@@ -107,7 +107,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh workflow run build-binaries.yml -f tag="${NEW_TAG}"
+          # NEW_TAG is local to the "Create release" step's shell; use its
+          # version output here or the dispatch carries an empty tag.
+          gh workflow run build-binaries.yml -f tag="v${{ steps.create_release.outputs.version }}"
 
       - name: Set version output
         id: get_version
@@ -189,7 +191,7 @@ jobs:
     # NOTE: PR #19 moves jobs to GKE runners; keep this job portable.
     needs: release
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && needs.release.outputs.has_changes == 'true' }}
     permissions:
       id-token: write
       contents: read
@@ -232,7 +234,7 @@ jobs:
     # NOTE: PR #19 moves jobs to GKE runners; keep this job portable.
     needs: release
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && needs.release.outputs.has_changes == 'true' }}
     permissions:
       id-token: write
       contents: read
