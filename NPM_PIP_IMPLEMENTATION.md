@@ -14,7 +14,7 @@ This document summarizes the implementation of npm and pip package support for j
 - `LICENSE` - MIT license
 
 **How It Works:**
-1. User runs `npm install -g just-mcp` or `npx just-mcp`
+1. User runs `npm install -g @promptexecution/just-mcp` or `npx @promptexecution/just-mcp`
 2. During installation, `install.js` detects platform and downloads appropriate binary
 3. Binary is placed in `npm/bin/` directory
 4. `index.js` wrapper provides the `just-mcp` command
@@ -108,10 +108,15 @@ git clone ... && cargo build
 
 **npm:**
 ```bash
-npm install -g just-mcp
+npm install -g @promptexecution/just-mcp
 # or
-npx just-mcp --stdio
+npx @promptexecution/just-mcp --stdio
 ```
+
+> ⚠️ The unscoped npm name `just-mcp` is a third-party placeholder ("Project
+> Dibs" by Bloom Security) not affiliated with this project — we can never
+> publish there. Only install `@promptexecution/just-mcp` from npm; the PyPI
+> name stays `just-mcp`.
 
 **pip:**
 ```bash
@@ -135,7 +140,7 @@ All three methods now work seamlessly:
   "mcpServers": {
     "just-mcp": {
       "command": "npx",
-      "args": ["-y", "just-mcp", "--stdio"]
+      "args": ["-y", "@promptexecution/just-mcp", "--stdio"]
     }
   }
 }
@@ -177,23 +182,41 @@ All three methods now work seamlessly:
 ### 2. Test Packages Locally
 Follow instructions in `TESTING.md`
 
-### 3. Publish to npm
-```bash
-cd npm
-npm login
-npm publish
-```
+### 3. Publish to npm (automated via release.yml)
+The `publish-npm` job in `.github/workflows/release.yml` runs after each
+GitHub release and publishes `@promptexecution/just-mcp` to the public npm
+registry (`npm publish --access public --provenance`).
 
-### 4. Publish to PyPI
-```bash
-cd python
-python -m build
-python -m twine upload dist/*
-```
+Required setup:
+- Repository secret `NPM_TOKEN`: an npm access token from the
+  `@promptexecution` account (the scope is owned by the maintainer). If the
+  secret is empty the job skips with a loud `::warning::`.
+- Job permission `id-token: write` (already set in the workflow) for
+  `--provenance`.
 
-### 5. Verify Installation
+Manual fallback: `./scripts/publish-packages.sh <version>` then
+`cd npm && npm publish --access public`.
+
+### 4. Publish to PyPI (automated via release.yml)
+The `publish-pypi` job builds `python/` with `python -m build` and publishes
+`just-mcp` via `pypa/gh-action-pypi-publish`.
+
+Required setup (one of):
+- PyPI Trusted Publishing (preferred): configure the `just-mcp` project on
+  PyPI to trust this repository's `release.yml` workflow; the job publishes
+  via OIDC (`permissions: id-token: write`, no password).
+- Repository secret `PYPI_API_TOKEN`: used as the publish password when set.
+
+### 5. Verify Installation (release gate)
+`scripts/verify-packages.sh <version>` is the release gate (issue #13): it
+fails the release if the packages are not installable from the public
+registries. The `verify-packages` job in `release.yml` runs it automatically
+after `publish-npm`/`publish-pypi`, retrying while registry propagation and
+GitHub release-asset builds catch up.
+
 ```bash
-npx just-mcp@latest --version
+./scripts/verify-packages.sh <version>
+npx @promptexecution/just-mcp@latest --version
 uvx just-mcp@latest --version
 ```
 
@@ -201,8 +224,8 @@ uvx just-mcp@latest --version
 
 Potential improvements for future releases:
 
-1. **Automated Publishing**: Auto-publish npm and PyPI packages after GitHub release
-2. **Version Sync Automation**: Script to sync versions across all package files
+1. ~~**Automated Publishing**: Auto-publish npm and PyPI packages after GitHub release~~ Done: `publish-npm` / `publish-pypi` jobs in `.github/workflows/release.yml`, gated by `scripts/verify-packages.sh`.
+2. ~~**Version Sync Automation**: Script to sync versions across all package files~~ Done: `scripts/update-server-json-version.sh` runs at cog bump time and syncs `server.json`, `npm/package.json`, `python/pyproject.toml`, and `python/just_mcp/__init__.py`.
 3. **CI Integration Tests**: Add package installation tests to CI pipeline
 4. **Platform-specific Packages**: Consider platform-specific npm packages (esbuild style)
 5. **Checksum Verification**: Add SHA256 checksum verification for downloaded binaries
@@ -226,7 +249,10 @@ Potential improvements for future releases:
 - Respond to package-specific issues
 
 ### Version Updates:
-Use `scripts/publish-packages.sh` to update versions:
+Versions are kept in lockstep automatically: `scripts/update-server-json-version.sh`
+runs from the cog post-bump hook and syncs `server.json`, `npm/package.json`,
+`python/pyproject.toml`, and `python/just_mcp/__init__.py` to the release tag.
+For a manual sync, use `scripts/publish-packages.sh`:
 ```bash
 ./scripts/publish-packages.sh 0.2.0
 ```
