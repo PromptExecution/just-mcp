@@ -15,6 +15,22 @@
       "transport": {
         "type": "stdio"
       }
+    },
+    {
+      "registryType": "npm",
+      "identifier": "@promptexecution/just-mcp",
+      "version": "0.1.5",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "just-mcp",
+      "version": "0.1.5",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }
