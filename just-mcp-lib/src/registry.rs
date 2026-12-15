@@ -21,14 +21,20 @@ pub struct JustfileRegistry {
 
 impl Default for JustfileRegistry {
     fn default() -> Self {
-        Self { allowed: HashSet::new(), strict: false }
+        Self {
+            allowed: HashSet::new(),
+            strict: false,
+        }
     }
 }
 
 impl JustfileRegistry {
     /// Create a permissive registry (no restrictions).
     pub fn permissive() -> Self {
-        Self { allowed: HashSet::new(), strict: false }
+        Self {
+            allowed: HashSet::new(),
+            strict: false,
+        }
     }
 
     /// Create a strict registry from a list of allowed paths.
@@ -42,7 +48,10 @@ impl JustfileRegistry {
             .inspect(|_| had_input = true)
             .filter_map(|p| p.as_ref().canonicalize().ok())
             .collect();
-        Self { allowed, strict: had_input }
+        Self {
+            allowed,
+            strict: had_input,
+        }
     }
 
     /// Register a single path. Non-existent paths are silently dropped.
