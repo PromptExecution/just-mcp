@@ -42,7 +42,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     // Build registry from --allow flags; empty = permissive mode
     let registry = match matches.get_many::<String>("allow") {
         Some(paths) => {
-            let reg = JustfileRegistry::from_paths(paths.map(|p| Path::new(p)));
+            let reg = JustfileRegistry::from_paths(paths.map(Path::new));
             eprintln!(
                 "just-mcp: strict mode — {} registered justfile(s)",
                 reg.len()
