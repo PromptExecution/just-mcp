@@ -67,13 +67,18 @@ b00t mcp export just-mcp
 
 Choose your preferred installation method:
 
+> ⚠️ **Supply-chain warning (npm name):** the unscoped npm name `just-mcp` is a
+> third-party placeholder ("Project Dibs" by Bloom Security) that is **not
+> affiliated with this project** — we can never publish there. Only install
+> `@promptexecution/just-mcp` from npm and `just-mcp` from PyPI.
+
 #### npm (JavaScript/TypeScript)
 ```bash
 # Install globally
-npm install -g just-mcp
+npm install -g @promptexecution/just-mcp
 
 # Or use with npx (no installation required)
-npx just-mcp --stdio
+npx @promptexecution/just-mcp --stdio
 ```
 
 #### pip (Python)
@@ -127,13 +132,12 @@ Available Docker image tags:
 #### Using npm/npx
 Add to your Claude Desktop MCP configuration:
 
-#### Using Binary
 ```json
 {
   "mcpServers": {
     "just-mcp": {
       "command": "npx",
-      "args": ["-y", "just-mcp", "--stdio"]
+      "args": ["-y", "@promptexecution/just-mcp", "--stdio"]
     }
   }
 }
@@ -348,9 +352,9 @@ This project is licensed under [LICENSE](LICENSE).
 #### **Installation Methods:**
 ```bash
 # npm (JavaScript/TypeScript ecosystems)
-npm install -g just-mcp
+npm install -g @promptexecution/just-mcp
 # or
-npx just-mcp --stdio
+npx @promptexecution/just-mcp --stdio
 
 # pip (Python ecosystems)
 pip install just-mcp

@@ -5,7 +5,7 @@ This package provides a Python wrapper for the just-mcp binary,
 which is a Rust-based MCP (Model Context Protocol) server.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.6"
 
 import os
 import platform

@@ -36,12 +36,52 @@ identifier = f"ghcr.io/promptexecution/just-mcp:{version}"
 
 server["version"] = version
 for package in server.get("packages", []):
-    if package.get("registryType") == "oci":
+    registry_type = package.get("registryType")
+    if registry_type == "oci":
         package["identifier"] = identifier
+        package.setdefault("transport", {"type": "stdio"})
+    elif registry_type in ("npm", "pypi"):
+        # Per-package version pins npm/pypi entries to the release tag
+        # (schema-optional, but required for deterministic installs).
+        package["version"] = version
         package.setdefault("transport", {"type": "stdio"})
 
 server_path.write_text(json.dumps(server, indent=2) + "\n")
 print(f"Updated server.json to version {version}")  # output: log updated version
+
+# Keep the npm and Python wrapper package versions in lockstep with the
+# release tag: both wrappers download release assets for v${version}.
+npm_path = repo / "npm" / "package.json"
+npm_pkg = json.loads(npm_path.read_text())
+npm_pkg["version"] = version
+npm_path.write_text(json.dumps(npm_pkg, indent=2) + "\n")
+print(f"Updated npm/package.json to version {version}")  # output: log updated version
+
+pyproject_path = repo / "python" / "pyproject.toml"
+pyproject_text = pyproject_path.read_text()
+pyproject_new, count = re.subn(
+    r'(?m)^version\s*=\s*"[^"]*"',
+    f'version = "{version}"',
+    pyproject_text,
+    count=1,
+)
+if count != 1:
+    raise SystemExit("Unable to update version in python/pyproject.toml")
+pyproject_path.write_text(pyproject_new)
+print(f"Updated python/pyproject.toml to version {version}")  # output: log updated version
+
+init_path = repo / "python" / "just_mcp" / "__init__.py"
+init_text = init_path.read_text()
+init_new, count = re.subn(
+    r'(?m)^__version__\s*=\s*"[^"]*"',
+    f'__version__ = "{version}"',
+    init_text,
+    count=1,
+)
+if count != 1:
+    raise SystemExit("Unable to update __version__ in python/just_mcp/__init__.py")
+init_path.write_text(init_new)
+print(f"Updated python/just_mcp/__init__.py to version {version}")  # output: log updated version
 PY
 
-git add server.json
+git add server.json npm/package.json python/pyproject.toml python/just_mcp/__init__.py

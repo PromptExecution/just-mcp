@@ -1,15 +1,18 @@
-# just-mcp (npm package)
+# @promptexecution/just-mcp (npm package)
 
 Production-ready MCP (Model Context Protocol) server for Justfile integration.
+
+> ⚠️ The unscoped npm name `just-mcp` is a third-party placeholder not
+> affiliated with this project — install only `@promptexecution/just-mcp`.
 
 ## Installation
 
 ```bash
 # Install globally
-npm install -g just-mcp
+npm install -g @promptexecution/just-mcp
 
 # Or use with npx (no installation required)
-npx just-mcp --stdio
+npx @promptexecution/just-mcp --stdio
 ```
 
 ## Usage
@@ -29,7 +32,7 @@ Add to your Claude Desktop MCP configuration (`~/Library/Application Support/Cla
   "mcpServers": {
     "just-mcp": {
       "command": "npx",
-      "args": ["-y", "just-mcp", "--stdio"]
+      "args": ["-y", "@promptexecution/just-mcp", "--stdio"]
     }
   }
 }

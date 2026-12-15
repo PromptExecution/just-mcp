@@ -1,6 +1,6 @@
 use clap::{Arg, Command};
-use just_mcp_lib::mcp_server::JustMcpServer;
 use just_mcp_lib::JustfileRegistry;
+use just_mcp_lib::mcp_server::JustMcpServer;
 use rmcp::{ServiceExt, transport::stdio};
 use std::error::Error;
 use std::path::Path;
@@ -29,7 +29,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
             Arg::new("allow")
                 .long("allow")
                 .value_name("JUSTFILE")
-                .help("Register a justfile path for execution (repeatable; omit for permissive mode)")
+                .help(
+                    "Register a justfile path for execution (repeatable; omit for permissive mode)",
+                )
                 .action(clap::ArgAction::Append),
         )
         .get_matches();
@@ -40,7 +42,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     // Build registry from --allow flags; empty = permissive mode
     let registry = match matches.get_many::<String>("allow") {
         Some(paths) => {
-            let reg = JustfileRegistry::from_paths(paths.map(|p| Path::new(p)));
+            let reg = JustfileRegistry::from_paths(paths.map(Path::new));
             eprintln!(
                 "just-mcp: strict mode — {} registered justfile(s)",
                 reg.len()

@@ -35,7 +35,10 @@ pub enum McpServerError {
     #[snafu(display("Justfile not found at path: {}", path))]
     JustfileNotFound { path: String },
 
-    #[snafu(display("Justfile not registered: {} — register it via b00t justfile datum or --allow flag", path))]
+    #[snafu(display(
+        "Justfile not registered: {} — register it via b00t justfile datum or --allow flag",
+        path
+    ))]
     JustfileNotRegistered { path: String },
 
     #[snafu(display("Recipe '{}' not found", recipe_name))]

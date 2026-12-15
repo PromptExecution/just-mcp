@@ -1,6 +1,6 @@
 {
-  "name": "just-mcp",
-  "version": "0.1.0",
+  "name": "@promptexecution/just-mcp",
+  "version": "0.1.6",
   "description": "Production-ready MCP (Model Context Protocol) server for Justfile integration",
   "main": "index.js",
   "bin": {
@@ -21,6 +21,9 @@
   ],
   "author": "Brian Horakh <brian@promptexecution.com>",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/promptexecution/just-mcp.git"
