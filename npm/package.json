@@ -1,6 +1,6 @@
 {
   "name": "@promptexecution/just-mcp",
-  "version": "0.1.0",
+  "version": "0.1.6",
   "description": "Production-ready MCP (Model Context Protocol) server for Justfile integration",
   "main": "index.js",
   "bin": {
