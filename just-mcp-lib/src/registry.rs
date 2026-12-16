@@ -10,22 +10,13 @@ use std::path::{Path, PathBuf};
 /// Two modes:
 /// - **Permissive** (empty registry): all justfiles allowed — backward compatible.
 /// - **Strict** (non-empty registry): only registered absolute paths allowed.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct JustfileRegistry {
     /// Canonicalized absolute paths of registered justfiles.
     allowed: HashSet<PathBuf>,
     /// True when from_paths() was called with non-empty input.
     /// Prevents all-invalid-paths from silently falling back to permissive mode.
     strict: bool,
-}
-
-impl Default for JustfileRegistry {
-    fn default() -> Self {
-        Self {
-            allowed: HashSet::new(),
-            strict: false,
-        }
-    }
 }
 
 impl JustfileRegistry {
@@ -86,6 +77,11 @@ impl JustfileRegistry {
     /// Number of registered justfiles (0 = permissive).
     pub fn len(&self) -> usize {
         self.allowed.len()
+    }
+
+    /// True when no justfile is registered.
+    pub fn is_empty(&self) -> bool {
+        self.allowed.is_empty()
     }
 
     /// Iterate registered paths.
