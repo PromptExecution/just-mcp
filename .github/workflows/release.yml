@@ -88,6 +88,7 @@ jobs:
           NEW_VERSION=${NEW_TAG#v}
           JUST_MCP_OVERRIDE_VERSION="$NEW_VERSION" ./scripts/update-server-json-version.sh
           git commit --amend --no-edit
+          git tag -f "${NEW_TAG}" # the amend made a new commit; keep the tag on it
           git push origin HEAD
           git push origin "${NEW_TAG}"
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
