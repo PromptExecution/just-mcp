@@ -30,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Git hooks for commit linting and testing
 
 - - -
+## v0.1.7 - 2026-12-16
+#### Bug Fixes
+- **(release)** do nothing when no commit needs a release (#23) - (07f179e) - Brian Horakh
+#### Continuous Integration
+- **(release)** publish crates with trusted publishing and set crate versions on bump (#22) - (3abbbda) - Brian Horakh
+
+- - -
+
 ## v0.1.5 - 2025-11-15
 #### Bug Fixes
 - checkout latest main in publish job - (87fe7a7) - elasticdotventures

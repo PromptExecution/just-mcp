@@ -16,6 +16,7 @@ permissions:
   pull-requests: write
   issues: write
   repository-projects: write
+  actions: write
 
 jobs:
   release:
@@ -24,6 +25,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     outputs:
       version: ${{ steps.get_version.outputs.version }}
+      released: ${{ steps.check_changes.outputs.has_changes }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -66,20 +68,13 @@ jobs:
           fi
 
           echo "Checking for releasable conventional commits..." # output: true when bump possible
-          if cog bump --auto --dry-run; then
+          if [ -n "$(./scripts/next-version.sh)" ]; then
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           else
             echo "No releasable changes detected; skipping release." # output: log only
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
-            exit 0
           fi
         continue-on-error: true
-
-      - name: Install gh
-        run: |
-          v=2.83.0
-          curl -fsSL "https://github.com/cli/cli/releases/download/v$v/gh_${v}_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gh_${v}_linux_amd64/bin" >> "$GITHUB_PATH"
 
       - name: Create release
         if: steps.check_changes.outputs.has_changes == 'true'
@@ -112,7 +107,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NEW_TAG=$(git describe --tags --abbrev=0)
           gh workflow run build-binaries.yml -f tag="${NEW_TAG}"
+          gh workflow run publish-crates.yml -f tag="${NEW_TAG}"
 
       - name: Set version output
         id: get_version
@@ -126,60 +123,6 @@ jobs:
             echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           fi
 
-  publish:
-    needs: release
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pull latest changes from release
-        run: |
-          git pull origin main
-          git fetch --tags
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Install just
-        uses: extractions/setup-just@v1
-
-      - name: Cache cargo registry
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
-
-      - name: Publish to crates.io
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: |
-          # Check if we have a cargo registry token
-          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
-            echo "CARGO_REGISTRY_TOKEN is not set, skipping crates.io publication"
-            exit 0
-          fi
-          
-          # Publish library first
-          cd just-mcp-lib
-          cargo publish --token ${CARGO_REGISTRY_TOKEN} || echo "Library publish failed or already published"
-          
-          # Wait a bit for the library to be available
-          sleep 30
-          
-          # Publish binary crate
-          cd ..
-          cargo publish --token ${CARGO_REGISTRY_TOKEN} || echo "Binary crate publish failed or already published"
-
   container:
     needs: release
     uses: ./.github/workflows/container.yaml
@@ -188,13 +131,13 @@ jobs:
       packages: write
     with:
       version: ${{ needs.release.outputs.version }}
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    if: ${{ needs.release.outputs.released == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
   publish-mcp-registry:
     needs:
       - release
       - container
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    if: ${{ needs.release.outputs.released == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"pe-gke-spot"') }}
     permissions:
       contents: read
